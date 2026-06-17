@@ -1,0 +1,123 @@
+﻿<Window x:Class="LibraryManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:local="clr-namespace:LibraryManager"
+        xmlns:viewmodels="clr-namespace:LibraryManager.ViewModels"
+        xmlns:converters="clr-namespace:LibraryManager.Converters"
+        xmlns:proxies="clr-namespace:LibraryManager.Proxies"
+        mc:Ignorable="d"
+        Title="Libreria digitale" Height="450" Width="800" Loaded="Window_Loaded" WindowStartupLocation="CenterScreen">
+    <Window.DataContext>
+        <viewmodels:MainViewModel/>
+    </Window.DataContext>
+    <Window.Resources>
+        <converters:EditBookConverter x:Key="EditBookConverter"/>
+        <converters:AuthorDataConverter x:Key="AuthorDataConverter"/>
+        <converters:AuthorNameConverter x:Key="AuthorNameConverter"/>
+        <converters:GenreNameConverter x:Key="GenreNameConverter"/>
+    </Window.Resources>
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="55*"/>
+            <RowDefinition Height="7*"/>
+        </Grid.RowDefinitions>
+        <Button Command="{Binding AddBookCommand}" Content="Aggiungi" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10,0,0,10" MinHeight="25" MinWidth="75" Grid.Row="1"/>
+        <Button Command="{Binding EditBookCommand}" Content="Modifica" HorizontalAlignment="Center" VerticalAlignment="Bottom" MinHeight="25" MinWidth="75" Grid.Row="1" Margin="0,0,0,10"/>
+        <Button Command="{Binding DeleteBookCommand}" Content="Elimina" HorizontalAlignment="Right" VerticalAlignment="Bottom" MinWidth="75" MinHeight="25" Grid.Row="1" Margin="0,0,10,10"/>
+        <DataGrid x:Name="BooksDatagrid" IsReadOnly="True" SelectedItem="{Binding SelectedBook, Mode=OneWayToSource}" ItemsSource="{Binding Books}" AutoGenerateColumns="False" SelectionMode="Extended" CanUserDeleteRows="False" CanUserReorderColumns="False" Margin="0,20,0,0" SelectionChanged="BooksDatagrid_SelectionChanged" MouseDoubleClick="BooksDatagrid_MouseDoubleClick" MouseUp="BooksDatagrid_MouseUp">
+            <DataGrid.Resources>
+                <proxies:BindingProxyMain x:Key="MainVmBinding" MainVm="{Binding}"/>
+            </DataGrid.Resources>
+            <DataGrid.CellStyle>
+                <Style TargetType="DataGridCell">
+                    <Setter Property="BorderBrush" Value="Transparent"/>
+                </Style>
+            </DataGrid.CellStyle>
+            <DataGrid.ContextMenu>
+                <ContextMenu>
+                    <MenuItem Header="Aggiungi libro" Command="{Binding MainVm.AddBookCommand, Source={StaticResource MainVmBinding}}"/>
+                    <MenuItem Header="Modifica libro" Command="{Binding MainVm.EditBookCommand, Source={StaticResource MainVmBinding}}"/>
+                    <MenuItem Header="Elimina libro" Command="{Binding MainVm.DeleteBookCommand, Source={StaticResource MainVmBinding}}"/>
+                </ContextMenu>
+            </DataGrid.ContextMenu>
+            <DataGrid.Columns>
+                <DataGridTextColumn Width="*" Header="Titolo" Binding="{Binding Title}"/>
+                <DataGridTextColumn Width="*" Header="Autore" Binding="{Binding Author}"/>
+                <DataGridTextColumn Width="*" Header="Genere" Binding="{Binding Genre}"/>
+                <DataGridTextColumn Width="*" Header="Note" Binding="{Binding Notes}"/>
+            </DataGrid.Columns>
+        </DataGrid>
+        <Menu IsMainMenu="True" VerticalAlignment="Top" Height="20">
+            <MenuItem Header="Applicazione">
+                <MenuItem Header="Impostazioni" IsEnabled="False"/>
+                <MenuItem Header="Esci" Click="MenuItem_Click"/>
+            </MenuItem>
+            <MenuItem Header="Libri">
+                <MenuItem Header="Aggiungi libro" Command="{Binding AddBookCommand}"/>
+                <MenuItem Header="Modifica libro" Command="{Binding EditBookCommand}"/>
+                <MenuItem Header="Elimina libro" Command="{Binding DeleteBookCommand}"/>
+            </MenuItem>
+            <MenuItem Header="Autori">
+                <MenuItem Header="Aggiungi autore" Command="{Binding AddAuthorCommand}"/>
+                <MenuItem IsEnabled="{Binding Authors.Count}" Header="Modifica autore" ItemsSource="{Binding Authors}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header">
+                                <Setter.Value>
+                                    <Binding Path="." Converter="{StaticResource AuthorNameConverter}" Mode="OneWay"/>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding DataContext.AddAuthorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <MenuItem IsEnabled="{Binding Authors.Count}" Header="Elimina autore" ItemsSource="{Binding Authors}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header">
+                                <Setter.Value>
+                                    <Binding Path="." Converter="{StaticResource AuthorNameConverter}" Mode="OneWay"/>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding DataContext.DeleteAuthorCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+            </MenuItem>
+            <MenuItem Header="Generi">
+                <MenuItem Header="Aggiungi genere" Command="{Binding AddGenreCommand}"/>
+                <MenuItem IsEnabled="{Binding Genres.Count}" Header="Modifica genere" ItemsSource="{Binding Genres}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header">
+                                <Setter.Value>
+                                    <Binding Path="." Converter="{StaticResource GenreNameConverter}" Mode="OneWay"/>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding DataContext.AddGenreCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+                <MenuItem IsEnabled="{Binding Genres.Count}" Header="Elimina genere" ItemsSource="{Binding Genres}">
+                    <MenuItem.ItemContainerStyle>
+                        <Style TargetType="MenuItem">
+                            <Setter Property="Header">
+                                <Setter.Value>
+                                    <Binding Path="." Converter="{StaticResource GenreNameConverter}" Mode="OneWay"/>
+                                </Setter.Value>
+                            </Setter>
+                            <Setter Property="Command" Value="{Binding DataContext.DeleteGenreCommand, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <Setter Property="CommandParameter" Value="{Binding}"/>
+                        </Style>
+                    </MenuItem.ItemContainerStyle>
+                </MenuItem>
+            </MenuItem>
+        </Menu>
+    </Grid>
+</Window>
